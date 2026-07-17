@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "truthordare",
+  "version": "${version}",
+  "name": "Truth or Dare",
+  "description": "",
+  "authors": [],
+  "contact": {},
+  "license": "MIT",
+  "icon": "assets/truthordare/icon.png",
+  "environment": "server",
+  "entrypoints": {
+    "main": [
+      "yeelp.truthordare.TruthOrDare"
+    ]
+  },
+  "mixins": [
+    "truthordare.mixins.json",
+    {
+      "config": "truthordare.client.mixins.json",
+      "environment": "client"
+    }
+  ],
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "${minecraft_version}"
+  }
+}
