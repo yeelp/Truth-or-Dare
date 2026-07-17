@@ -11,21 +11,9 @@ base {
 }
 
 loom {
-    //splitEnvironmentSourceSets()
-
     mods {
         "truthordare" {
             sourceSet sourceSets.main
-            //sourceSet sourceSets.client
-        }
-    }
-
-    runs {
-        client {
-            runDir = "run"
-            source = sourceSets.main
-            ideConfigGenerated = true
-            client()
         }
     }
 }
