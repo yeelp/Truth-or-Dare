@@ -32,10 +32,6 @@ public final class AnnotationScanner {
         boolean loadedSomething = false;
         while(!this.info.isEmpty()) {
             Class<?> clazz = this.info.removeFirst();
-            TODLogger.getInstance().debug(clazz.getSimpleName());
-            TODLogger.getInstance().debug(""+clazz.getAnnotations().length);
-            TODLogger.getInstance().debug(NeedsInitialization.class.getClassLoader().toString());
-            TODLogger.getInstance().debug(clazz.getAnnotations()[0].annotationType().getClassLoader().toString());
             NeedsInitialization meta = clazz.getAnnotation(NeedsInitialization.class);
             if(Arrays.stream(meta.dependencies()).allMatch(loaded::contains)) {
                 Method initializer = Arrays.stream(clazz.getMethods()).filter((m) -> m.getAnnotation(Initializer.class) != null).findFirst().filter((m) -> Modifier.isStatic(m.getModifiers())).orElseThrow(() -> new NoSuchElementException(String.format("Class %s marked with NeedsInitialization, but no method annotated with Initializer exists, or the method is not static!", clazz.getSimpleName())));

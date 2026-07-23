@@ -40,7 +40,7 @@ public final class TODLogger {
 
     public void debug(String msg) {
         if(!ModConfig.getInstance().debug) {
-            //return;
+            return;
         }
         this.log(DEBUG_LOG_PREFIX, msg, Logger::info);
     }

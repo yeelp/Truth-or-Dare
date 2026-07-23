@@ -3,11 +3,9 @@ package yeelp.truthordare;
 import com.google.gson.FieldNamingPolicy;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.google.gson.TypeAdapter;
-import com.google.gson.stream.JsonReader;
-import com.google.gson.stream.JsonToken;
-import com.google.gson.stream.JsonWriter;
 import net.fabricmc.loader.api.FabricLoader;
+import yeelp.truthordare.model.DifficultyMode;
+import yeelp.truthordare.model.GameMode;
 
 import java.io.FileReader;
 import java.io.FileWriter;
@@ -19,7 +17,7 @@ import java.nio.file.Path;
 public final class ModConfig {
     private static ModConfig instance;
     private static final String PATH = ModConsts.MODID + ".json";
-    private static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.IDENTITY).setPrettyPrinting().excludeFieldsWithModifiers(Modifier.PRIVATE).create();
+    private static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.IDENTITY).setPrettyPrinting().excludeFieldsWithModifiers(Modifier.STATIC).create();
 
     public final boolean debug = false;
     public final GameOptions game = new GameOptions();
@@ -28,35 +26,11 @@ public final class ModConfig {
         //empty
     }
 
-    private static final class CommentedConfigOptionTypeAdapter<T> extends TypeAdapter<CommentedConfigOption<T>> {
-        static final String COMMENT = "//COMMENT: ";
-        private final String originalComment;
-        private final TypeAdapter<T> wrappedAdapter;
-
-        CommentedConfigOptionTypeAdapter(CommentedConfigOption<T> ref, TypeAdapter<T> wrappedAdapter) {
-            this.originalComment = ref.comment();
-            this.wrappedAdapter = wrappedAdapter;
-        }
-
-        @Override
-        public void write(JsonWriter jsonWriter, CommentedConfigOption<T> commentedConfigOption) throws IOException {
-            jsonWriter.value(COMMENT + commentedConfigOption.comment());
-            wrappedAdapter.write(jsonWriter, commentedConfigOption.option());
-        }
-
-        @Override
-        public CommentedConfigOption<T> read(JsonReader jsonReader) throws IOException {
-            JsonToken token = jsonReader.peek();
-            if(token == JsonToken.NULL) {
-                jsonReader.nextNull();
-                return null;
-            }
-            return new CommentedConfigOption<>(this.wrappedAdapter.read(jsonReader), this.originalComment);
-        }
-    }
-
     public static final class GameOptions {
         public final CommentedConfigOption<Integer> initialGracePeriod = new CommentedConfigOption<>(3600, "The initial grace period a player receives before getting their first truth or dare prompt. Set to zero to receive a prompt immediately upon joining the world");
+        public final CommentedConfigOption<Boolean> affectCreativePlayers = new CommentedConfigOption<>(false, "If true, creative mode players will still receive truth or dare prompts");
+        public final CommentedConfigOption<GameMode> gameMode = new CommentedConfigOption<>(GameMode.REGULAR, "The game mode which can be REGULAR: one truth and dare are given each prompt. DOUBLE_TRUTH: only truths are given each prompt. DOUBLE_DARE: only dares are given each prompt.");
+        public final CommentedConfigOption<DifficultyMode> difficultyMode = new CommentedConfigOption<>(DifficultyMode.NORMAL, "The difficulty which can be EASY: Truth and Dare descriptions are shown, failing a dare applies strong Wither and Hunger effects. NORMAL: Truth and Dare descriptions are hidden, failing a dare kills the player. HARD: Same as NORMAL, but the player also has their inventory cleared on a failed dare. VERY_HARD: Same as HARD, but the player also has their respawn point reset on a failed dare.");
     }
 
     public static void init() {
@@ -84,7 +58,9 @@ public final class ModConfig {
                 TODLogger.getInstance().fatal(msg);
                 throw new RuntimeException(msg);
             }
+            TODLogger.getInstance().info(String.format("%s, %s", instance.game.initialGracePeriod.option(), instance.game.initialGracePeriod.comment()));
             String raw = GSON.toJson(instance);
+            TODLogger.getInstance().debug(raw);
             writer.write(raw);
         }
         catch(IOException e) {

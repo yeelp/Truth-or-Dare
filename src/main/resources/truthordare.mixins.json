@@ -4,6 +4,7 @@
   "package": "yeelp.truthordare.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "PlayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

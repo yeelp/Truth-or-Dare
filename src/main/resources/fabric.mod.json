@@ -8,21 +8,17 @@
   "contact": {},
   "license": "MIT",
   "icon": "assets/truthordare/icon.png",
-  "environment": "server",
   "entrypoints": {
     "main": [
       "yeelp.truthordare.TruthOrDare"
     ]
   },
   "mixins": [
-    "truthordare.mixins.json",
-    {
-      "config": "truthordare.client.mixins.json",
-      "environment": "client"
-    }
+    "truthordare.mixins.json"
   ],
   "depends": {
     "fabricloader": ">=${loader_version}",
+    "fabric-api": ">=${loader_version}",
     "minecraft": "${minecraft_version}"
   }
 }

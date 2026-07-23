@@ -56,6 +56,10 @@ public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare
         this.gracePeriod--;
     }
 
+    public boolean isEmpty() {
+        return this.activeEffects.isEmpty();
+    }
+
     @Override
     public @NotNull Iterator<ITruthOrDare> iterator() {
         return this.activeEffects.values().iterator();

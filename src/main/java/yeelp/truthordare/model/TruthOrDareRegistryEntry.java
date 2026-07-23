@@ -32,4 +32,12 @@ public final class TruthOrDareRegistryEntry {
     public void registerCallbacks() {
         this.instance.registerCallbacks();
     }
+
+    public boolean isTruth() {
+        return this.instance.isTruth();
+    }
+
+    public boolean isDare() {
+        return this.instance.isDare();
+    }
 }

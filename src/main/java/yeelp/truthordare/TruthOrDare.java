@@ -1,6 +1,7 @@
 package yeelp.truthordare;
 
 import net.fabricmc.api.ModInitializer;
+import net.minecraft.util.Identifier;
 
 public final class TruthOrDare implements ModInitializer {
 
@@ -11,5 +12,9 @@ public final class TruthOrDare implements ModInitializer {
         AnnotationScanner.getInstance().scanProject();
 
         AnnotationScanner.getInstance().initialize();
+    }
+
+    public static Identifier createIdentifier(String id) {
+        return Identifier.of(ModConsts.MODID, id);
     }
 }

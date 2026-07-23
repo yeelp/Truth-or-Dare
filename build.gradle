@@ -35,7 +35,7 @@ dependencies {
     implementation 'io.github.classgraph:classgraph:4.8.174'
     include 'io.github.classgraph:classgraph:4.8.174'
 
-    //modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
 }
 
 processResources {

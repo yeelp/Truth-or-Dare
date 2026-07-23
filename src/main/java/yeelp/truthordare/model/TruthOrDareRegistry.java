@@ -2,11 +2,16 @@ package yeelp.truthordare.model;
 
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
+import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.nbt.NbtCompound;
+import yeelp.truthordare.model.dares.IDare;
+import yeelp.truthordare.model.truths.ITruth;
+import yeelp.truthordare.util.Lib;
 
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 public final class TruthOrDareRegistry {
@@ -48,5 +53,17 @@ public final class TruthOrDareRegistry {
 
     public static Stream<TruthOrDareRegistryEntry> getAllTruthsAndDares() {
         return ENTRY_REGISTRY.values().stream();
+    }
+
+    public static ITruth getRandomApplicableTruth(PlayerEntity player) {
+        return (ITruth) getRandomApplicableTruthOrDare(player, TruthOrDareRegistryEntry::isTruth);
+    }
+
+    public static IDare getRandomApplicableDare(PlayerEntity player) {
+        return (IDare) getRandomApplicableTruthOrDare(player, TruthOrDareRegistryEntry::isDare);
+    }
+
+    private static ITruthOrDare getRandomApplicableTruthOrDare(PlayerEntity player, Predicate<TruthOrDareRegistryEntry> filter) {
+        return Lib.getRandomElementFrom(getAllTruthsAndDares().filter(filter.and((entry) -> entry.applicable(player))).toList(), RNG).createTruthOrDare();
     }
 }
