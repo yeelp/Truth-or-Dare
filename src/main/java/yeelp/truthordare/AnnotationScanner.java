@@ -5,6 +5,7 @@ import com.google.common.collect.Maps;
 import io.github.classgraph.ClassGraph;
 import io.github.classgraph.ScanResult;
 import yeelp.truthordare.meta.NeedsInitialization;
+import yeelp.truthordare.meta.NeedsInitialization.InitializationSide;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
 
 import java.lang.reflect.InvocationTargetException;
@@ -16,12 +17,16 @@ import java.util.Map;
 import java.util.NoSuchElementException;
 
 public final class AnnotationScanner {
-    private static AnnotationScanner instance;
     private List<Class<?>> info;
+    private final InitializationSide side;
+
+    AnnotationScanner(InitializationSide side) {
+        this.side = side;
+    }
 
     public void scanProject() {
         try(ScanResult result = new ClassGraph().overrideClassLoaders(this.getClass().getClassLoader()).enableClassInfo().enableAnnotationInfo().acceptPackages("yeelp."+ModConsts.MODID).scan()) {
-            this.info = result.getClassesWithAnnotation(NeedsInitialization.class).loadClasses();
+            this.info = result.getClassesWithAnnotation(NeedsInitialization.class).filter((info) -> info.getAnnotationInfo(NeedsInitialization.class).toStringWithSimpleNames().contains(InitializationSide.class.getSimpleName().concat(".").concat(this.side.toString()))).loadClasses();
             TODLogger.getInstance().debug(String.format("Found %d classes needing initialization", this.info.size()));
         }
     }
@@ -57,10 +62,6 @@ public final class AnnotationScanner {
                 loadedSomething = false;
             }
         }
-        TODLogger.getInstance().info("Truth or Dare initialization complete!");
-    }
-
-    public static AnnotationScanner getInstance() {
-        return instance == null ? instance = new AnnotationScanner() : instance;
+        TODLogger.getInstance().info(String.format("Truth or Dare %s initialization complete!", this.side));
     }
 }

@@ -31,6 +31,7 @@ public final class ModConfig {
         public final CommentedConfigOption<Boolean> affectCreativePlayers = new CommentedConfigOption<>(false, "If true, creative mode players will still receive truth or dare prompts");
         public final CommentedConfigOption<GameMode> gameMode = new CommentedConfigOption<>(GameMode.REGULAR, "The game mode which can be REGULAR: one truth and dare are given each prompt. DOUBLE_TRUTH: only truths are given each prompt. DOUBLE_DARE: only dares are given each prompt.");
         public final CommentedConfigOption<DifficultyMode> difficultyMode = new CommentedConfigOption<>(DifficultyMode.NORMAL, "The difficulty which can be EASY: Truth and Dare descriptions are shown, failing a dare applies strong Wither and Hunger effects. NORMAL: Truth and Dare descriptions are hidden, failing a dare kills the player. HARD: Same as NORMAL, but the player also has their inventory cleared on a failed dare. VERY_HARD: Same as HARD, but the player also has their respawn point reset on a failed dare.");
+        public final CommentedConfigOption<Integer> gracePeriodOnCompletedDare = new CommentedConfigOption<>(600, "The grace period given to a player when they complete a dare. Set to 0 for no grace period.");
     }
 
     public static void init() {

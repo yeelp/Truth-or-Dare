@@ -1,7 +1,9 @@
 package yeelp.truthordare.event.handler;
 
 import com.google.common.collect.Lists;
+import com.google.common.collect.Maps;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.Pair;
 import yeelp.truthordare.ModConfig;
 import yeelp.truthordare.ModConsts.TODInitialization;
@@ -10,12 +12,18 @@ import yeelp.truthordare.event.PlayerTickCallback;
 import yeelp.truthordare.meta.NeedsInitialization;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
 import yeelp.truthordare.model.ITruthOrDare;
+import yeelp.truthordare.network.TODChoicePayload;
+import yeelp.truthordare.network.TruthOrDareNetworkInfo;
 import yeelp.truthordare.util.PlayerUtils;
 
+import java.util.Map;
 import java.util.Queue;
+import java.util.UUID;
 
 @NeedsInitialization(name = TODInitialization.EFFECT_TRACKER)
 public final class TODEffectTracker implements PlayerTickCallback {
+
+    private static final Map<UUID, Pair<ITruthOrDare, ITruthOrDare>> CACHED_CHOICES = Maps.newHashMap();
 
     @Override
     public void accept(PlayerEntity player) {
@@ -31,11 +39,23 @@ public final class TODEffectTracker implements PlayerTickCallback {
             }
             effectsToRemove.forEach(ptodes::removeTruthOrDare);
             ptodes.tickGracePeriod();
-            if(ptodes.hasGracePeriodExpired() && ptodes.isEmpty()) {
-                Pair<ITruthOrDare, ITruthOrDare> choices = ModConfig.getInstance().game.gameMode.option().pickTruthsOrDares(player);
-                //TODO send screen payload to client to choose truth or dare, pass difficulty option to show info or not
+            if(!player.isDead() && ptodes.hasGracePeriodExpired() && ptodes.isEmpty() && !CACHED_CHOICES.containsKey(player.getUuid())) {
+                prompt(player);
             }
         });
+    }
+
+    public static void prompt(PlayerEntity player) {
+        Pair<ITruthOrDare, ITruthOrDare> choices = ModConfig.getInstance().game.gameMode.option().pickTruthsOrDares(player);
+        CACHED_CHOICES.put(player.getUuid(), choices);
+        PlayerUtils.getServerPlayer(player).ifPresent(new TODChoicePayload(new TruthOrDareNetworkInfo(choices.getLeft()), new TruthOrDareNetworkInfo(choices.getRight()))::send);
+    }
+
+    public static void pickChoice(PlayerEntity player, TODChoicePayload payload) {
+        Pair<ITruthOrDare, ITruthOrDare> choices = CACHED_CHOICES.remove(player.getUuid());
+        ITruthOrDare left = choices.getLeft(), right = choices.getRight(), tod = payload.left().id().equals(left.getName()) ? left : right;
+        TODAPI.mutator.addNewTruthOrDare(player, tod);
+        player.sendMessage(Text.of(tod.getDescription()), false);
     }
 
     @Initializer

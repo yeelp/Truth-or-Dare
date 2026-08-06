@@ -9,6 +9,9 @@
   "license": "MIT",
   "icon": "assets/truthordare/icon.png",
   "entrypoints": {
+    "client": [
+      "yeelp.truthordare.client.TruthOrDareClient"
+    ],
     "main": [
       "yeelp.truthordare.TruthOrDare"
     ]

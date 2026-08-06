@@ -40,14 +40,4 @@ public interface TODAPIAccessor {
      * @return {@code true} if the truth or dare is active on the player, {@code false} if not
      */
     boolean isTruthOrDareActive(PlayerEntity player, TruthOrDareRegistryEntry entry);
-
-    /**
-     * Has the initial grace period before prompts can be given expired on this player?
-     *
-     * @param player player to check
-     * @return {@code true} if the initial grace period for this player has expired.
-     */
-    default boolean hasGracePeriodExpired(PlayerEntity player) {
-        return this.getPlayerTruthOrDareEffectState(player).hasGracePeriodExpired();
-    }
 }

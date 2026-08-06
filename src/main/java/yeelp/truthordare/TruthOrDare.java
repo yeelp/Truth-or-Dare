@@ -1,17 +1,12 @@
 package yeelp.truthordare;
 
-import net.fabricmc.api.ModInitializer;
 import net.minecraft.util.Identifier;
+import yeelp.truthordare.meta.NeedsInitialization.InitializationSide;
 
-public final class TruthOrDare implements ModInitializer {
+public final class TruthOrDare extends AbstractTODModInitializer {
 
-    @Override
-    public void onInitialize() {
-        TODLogger.createLogger();
-        ModConfig.init();
-        AnnotationScanner.getInstance().scanProject();
-
-        AnnotationScanner.getInstance().initialize();
+    public TruthOrDare() {
+        super(InitializationSide.SERVER);
     }
 
     public static Identifier createIdentifier(String id) {

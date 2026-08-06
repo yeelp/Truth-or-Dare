@@ -9,6 +9,7 @@ import yeelp.truthordare.model.ITruthOrDare;
 import yeelp.truthordare.model.PlayerTruthOrDareEffectState;
 import yeelp.truthordare.model.ServerState;
 import yeelp.truthordare.model.TruthOrDareRegistryEntry;
+import yeelp.truthordare.model.dares.IDare;
 
 import java.util.Collection;
 import java.util.Iterator;
@@ -63,6 +64,9 @@ public enum TODAPIImpl implements TODAPIAccessor, TODAPIMutator {
             Iterator<ITruthOrDare> it = ptodes.iterator();
             ITruthOrDare tod;
             while(!entry.is(tod = it.next()));
+            if(tod.isDare()) {
+                ((IDare) tod).markCompleted();
+            }
             tod.end(player);
             ptodes.removeTruthOrDare(tod);
         });
@@ -75,7 +79,12 @@ public enum TODAPIImpl implements TODAPIAccessor, TODAPIMutator {
         this.getPlayerTruthOrDareEffectState(player).forEach(effects::add);
         alterServerState(player, (state) -> {
             PlayerTruthOrDareEffectState ptodes = getEffectStateFromServerState(state, player);
-            effects.forEach((tod) -> tod.end(player));
+            effects.forEach((tod) -> {
+                if(tod.isDare()) {
+                    ((IDare) tod).markCompleted();
+                }
+                tod.end(player);
+            });
             effects.forEach(ptodes::removeTruthOrDare);
         });
     }

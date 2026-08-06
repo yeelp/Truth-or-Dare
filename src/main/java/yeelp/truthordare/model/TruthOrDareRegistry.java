@@ -26,6 +26,7 @@ public final class TruthOrDareRegistry {
         EFFECT_NAMES.add(entry.getName());
     }
 
+    @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean isTruthOrDareRegistered(String name) {
         return ENTRY_REGISTRY.containsKey(name);
     }
@@ -65,5 +66,21 @@ public final class TruthOrDareRegistry {
 
     private static ITruthOrDare getRandomApplicableTruthOrDare(PlayerEntity player, Predicate<TruthOrDareRegistryEntry> filter) {
         return Lib.getRandomElementFrom(getAllTruthsAndDares().filter(filter.and((entry) -> entry.applicable(player))).toList(), RNG).createTruthOrDare();
+    }
+
+    public static ITruth getRandomTruth() {
+        return (ITruth) getRandomTruthOrDare(TruthOrDareRegistryEntry::isTruth);
+    }
+
+    public static IDare getRandomDare() {
+        return (IDare) getRandomTruthOrDare(TruthOrDareRegistryEntry::isDare);
+    }
+
+    public static ITruthOrDare getRandomTruthOrDare() {
+        return getTruthOrDare(Lib.getRandomElementFrom(EFFECT_NAMES, RNG));
+    }
+
+    private static ITruthOrDare getRandomTruthOrDare(Predicate<TruthOrDareRegistryEntry> filter) {
+        return Lib.getRandomElementFrom(EFFECT_NAMES.stream().map(ENTRY_REGISTRY::get).filter(filter).toList(), RNG).createTruthOrDare();
     }
 }

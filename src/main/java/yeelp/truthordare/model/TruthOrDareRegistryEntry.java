@@ -21,6 +21,10 @@ public final class TruthOrDareRegistryEntry {
         return this.generator.get();
     }
 
+    public Class<? extends ITruthOrDare> getEntryClass() {
+        return this.instance.getClass();
+    }
+
     public boolean is(ITruthOrDare truthOrDare) {
         return this.instance.getName().equals(truthOrDare.getName());
     }

@@ -2,6 +2,8 @@ package yeelp.truthordare.model.dares;
 
 import yeelp.truthordare.model.ITruthOrDare;
 
+import java.util.Optional;
+
 /**
  * The root of the dare hierarchy. All dares must implement this interface.
  *
@@ -14,4 +16,8 @@ public interface IDare extends ITruthOrDare {
     }
 
     void markCompleted();
+
+    boolean isCompleted();
+
+    Optional<String> getProgressBarText();
 }

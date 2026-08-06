@@ -23,7 +23,7 @@ public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare
 
     public PlayerTruthOrDareEffectState(NbtCompound nbt) {
         super();
-        nbt.getInt(GRACE_PERIOD_KEY).ifPresent(integer -> this.gracePeriod = integer);
+        nbt.getInt(GRACE_PERIOD_KEY).ifPresent(integer -> this.gracePeriod = Math.max(0, integer));
         nbt.getCompound(EFFECTS_KEY).ifPresent((tag) -> tag.forEach((s, elem) -> this.activeEffects.put(s, TruthOrDareRegistry.createTruthOrDareFromNbt(s, (NbtCompound) elem))));
     }
 
@@ -54,6 +54,18 @@ public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare
 
     public void tickGracePeriod() {
         this.gracePeriod--;
+    }
+
+    public void endGracePeriod() {
+        this.gracePeriod = 0;
+    }
+
+    public void grantGracePeriod(int time) {
+        this.gracePeriod = time;
+    }
+
+    public int getGracePeriod() {
+        return this.gracePeriod;
     }
 
     public boolean isEmpty() {

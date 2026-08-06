@@ -3,6 +3,10 @@ package yeelp.truthordare.model;
 import yeelp.truthordare.ModConsts.TODInitialization;
 import yeelp.truthordare.meta.NeedsInitialization;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
+import yeelp.truthordare.model.dares.EndBlockBreakerDare;
+import yeelp.truthordare.model.dares.NetherBlockBreakerDare;
+import yeelp.truthordare.model.dares.OverworldBlockBreakerDare;
+import yeelp.truthordare.model.truths.HalfDamageAuraTruth;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -11,8 +15,22 @@ import java.util.function.Supplier;
 @NeedsInitialization(name = TODInitialization.EFFECTS)
 public final class TruthsAndDares {
 
-    static {
+    //TRUTHS
+    public static final TruthOrDareRegistryEntry HALF_DAMAGE_AURA;
 
+    //DARES
+    public static final TruthOrDareRegistryEntry BLOCK_BREAKER_END;
+    public static final TruthOrDareRegistryEntry BLOCK_BREAKER_NETHER;
+    public static final TruthOrDareRegistryEntry BLOCK_BREAKER_OVERWORLD;
+
+    static {
+        //TRUTHS
+        HALF_DAMAGE_AURA = createRegistryEntry(HalfDamageAuraTruth::new);
+
+        //DARES
+        BLOCK_BREAKER_END = createRegistryEntry(EndBlockBreakerDare::new);
+        BLOCK_BREAKER_NETHER = createRegistryEntry(NetherBlockBreakerDare::new);
+        BLOCK_BREAKER_OVERWORLD = createRegistryEntry(OverworldBlockBreakerDare::new);
     }
 
     @Initializer
