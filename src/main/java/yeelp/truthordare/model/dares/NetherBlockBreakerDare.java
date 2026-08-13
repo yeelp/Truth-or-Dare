@@ -6,6 +6,7 @@ import net.minecraft.block.Blocks;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 import yeelp.truthordare.util.Lib;
+import yeelp.truthordare.util.PlayerUtils;
 
 import java.util.List;
 import java.util.stream.Stream;
@@ -26,6 +27,6 @@ public final class NetherBlockBreakerDare extends AbstractBlockBreakerDare {
 
     @Override
     public boolean applicable(PlayerEntity player) {
-        return player.getEntityWorld().getRegistryKey() == World.NETHER;
+        return PlayerUtils.isPlayerInDimension(player, World.NETHER);
     }
 }

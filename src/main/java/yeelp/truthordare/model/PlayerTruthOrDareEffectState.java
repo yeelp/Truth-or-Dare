@@ -12,18 +12,21 @@ import java.util.Map;
 public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare> {
 
     private final Map<String, ITruthOrDare> activeEffects = Maps.newHashMap();
-    private int gracePeriod;
+    private int gracePeriod, gracePeriodFull;
 
     private static final String EFFECTS_KEY = "effects";
     private static final String GRACE_PERIOD_KEY = "gracePeriod";
+    private static final String GRACE_PERIOD_FULL_KEY = "gracePeriodFull";
 
     public PlayerTruthOrDareEffectState() {
         this.gracePeriod = ModConfig.getInstance().game.initialGracePeriod.option();
+        this.gracePeriodFull = this.gracePeriod;
     }
 
     public PlayerTruthOrDareEffectState(NbtCompound nbt) {
         super();
-        nbt.getInt(GRACE_PERIOD_KEY).ifPresent(integer -> this.gracePeriod = Math.max(0, integer));
+        nbt.getInt(GRACE_PERIOD_KEY).ifPresent((i) -> this.gracePeriod = Math.max(0, i));
+        nbt.getInt(GRACE_PERIOD_FULL_KEY).ifPresentOrElse((i) -> this.gracePeriodFull = Math.max(this.gracePeriod, i), () -> this.gracePeriodFull = this.gracePeriod);
         nbt.getCompound(EFFECTS_KEY).ifPresent((tag) -> tag.forEach((s, elem) -> this.activeEffects.put(s, TruthOrDareRegistry.createTruthOrDareFromNbt(s, (NbtCompound) elem))));
     }
 
@@ -45,6 +48,7 @@ public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare
         this.activeEffects.forEach((s, e) -> tag.put(s, e.writeToNbt()));
         root.put(EFFECTS_KEY, tag);
         root.putInt(GRACE_PERIOD_KEY, this.gracePeriod);
+        root.putInt(GRACE_PERIOD_FULL_KEY, this.gracePeriodFull);
         return root;
     }
 
@@ -62,10 +66,15 @@ public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare
 
     public void grantGracePeriod(int time) {
         this.gracePeriod = time;
+        this.gracePeriodFull = time;
     }
 
     public int getGracePeriod() {
         return this.gracePeriod;
+    }
+
+    public int getInitialGracePeriod() {
+        return this.gracePeriodFull;
     }
 
     public boolean isEmpty() {

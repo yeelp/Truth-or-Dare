@@ -10,14 +10,14 @@ import yeelp.truthordare.util.Lib;
 
 public final class HalfDamageAuraTruth extends AbstractTruthAura implements LivingEntityHurtCallback {
 
-    private static final int DURATION_MINUTES = 2, DURATION = Lib.convertMinutesToTicks(DURATION_MINUTES), RADIUS = 30;
-    private static final String DESCRIPTION = "Mobs within %d blocks (including you) take half damage for %d minutes.".formatted(RADIUS, DURATION_MINUTES);
+    private static final int DURATION = Lib.convertMinutesToTicks(2), RADIUS = 30;
+    private static final String DESCRIPTION = "Mobs within %d blocks (including you) take half damage for %s.".formatted(RADIUS, Lib.convertTicksToTime(DURATION));
     public HalfDamageAuraTruth() {
         super(DURATION, RADIUS);
     }
 
     @Override
-    public float onHurt(LivingEntity target, DamageSource source, float amount) {
+    public Float apply(LivingEntity target, DamageSource source, Float amount) {
         if(!target.getEntityWorld().getEntitiesByClass(PlayerEntity.class, this.getAura(target.getBlockPos()), (player) -> TODAPI.accessor.isTruthOrDareActive(player, TruthsAndDares.HALF_DAMAGE_AURA)).isEmpty()) {
             return amount / 2.0f;
         }

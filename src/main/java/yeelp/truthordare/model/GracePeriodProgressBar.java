@@ -21,4 +21,12 @@ public final class GracePeriodProgressBar extends AbstractProgressBar {
     protected String getUpdatedText() {
         return "Grace Period";
     }
+
+    public void hide() {
+        this.bar.setVisible(false);
+    }
+
+    public void unhide() {
+        this.bar.setVisible(true);
+    }
 }

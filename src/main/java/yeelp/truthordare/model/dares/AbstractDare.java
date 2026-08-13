@@ -10,6 +10,7 @@ public abstract class AbstractDare extends AbstractTruthOrDare implements IDare 
 
     private static final String COMPLETED_KEY = "isCompleted";
     private boolean completed = false;
+    private boolean forced = false;
 
     protected AbstractDare(int duration) {
         super(duration);
@@ -26,6 +27,12 @@ public abstract class AbstractDare extends AbstractTruthOrDare implements IDare 
     }
 
     @Override
+    public void forceComplete() {
+        this.forced = true;
+        this.markCompleted();
+    }
+
+    @Override
     public NbtCompound writeToNbt() {
         NbtCompound nbt = super.writeToNbt();
         nbt.putBoolean(COMPLETED_KEY, this.completed);
@@ -39,17 +46,17 @@ public abstract class AbstractDare extends AbstractTruthOrDare implements IDare 
     }
 
     @Override
-    public final void end(PlayerEntity player) {
+    public void end(PlayerEntity player) {
         if(!this.isCompleted()) {
             ModConfig.getInstance().game.difficultyMode.option().onFailedDare(player);
         }
-        else {
-            TODAPI.mutator.modifyEffectState(player, (ptodes) -> ptodes.grantGracePeriod(ModConfig.getInstance().game.gracePeriodOnCompletedDare.option()));
+        else if(!this.forced) {
+            TODAPI.mutator.grantGracePeriod(player, ModConfig.getInstance().game.gracePeriodOnCompletedDare.option());
         }
     }
 
     @Override
-    protected final boolean shouldEndEarly(PlayerEntity player) {
+    protected boolean shouldEndEarly(PlayerEntity player) {
         return this.isCompleted();
     }
 }

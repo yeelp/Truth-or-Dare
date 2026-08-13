@@ -21,13 +21,20 @@ public abstract class AbstractProgressBar {
     protected abstract String getUpdatedText();
 
     /**
-     * Tick this progress bar, and notify if it has expired
-     * @return {@code true} if the bar has expired and should be removed.
+     * Tick this progress bar, and remove the player if it has expired
+     * @return {@code true} if the bar is expired.
      */
     public final boolean tick() {
         this.bar.setPercent(this.getPercent());
+        if(this.bar.getPercent() <= 0.0f) {
+            this.dispose();
+            return true;
+        }
         this.bar.setName(Text.literal(this.getUpdatedText()));
-        return this.bar.getPercent() <= 0.0f;
+        return false;
     }
 
+    public final void dispose() {
+        this.bar.getPlayers().forEach(this.bar::removePlayer);
+    }
 }

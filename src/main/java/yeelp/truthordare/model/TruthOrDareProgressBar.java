@@ -11,9 +11,14 @@ public final class TruthOrDareProgressBar extends AbstractProgressBar {
     private final TruthOrDareRegistryEntry entry;
     private final int startingDuration;
 
+    private TruthOrDareProgressBar(TruthOrDareRegistryEntry entry, int startingDuration, PlayerEntity player) {
+        super(player, entry.createTruthOrDare().getDisplayName(), entry.isTruth() ? Color.GREEN : Color.RED);
+        this.entry = entry;
+        this.startingDuration = startingDuration;
+    }
+
     public TruthOrDareProgressBar(ITruthOrDare tod, PlayerEntity player) {
-        super(player, tod.isDare() ? ((IDare) tod).getProgressBarText().orElse(tod.getDisplayName()) : tod.getDisplayName(), tod.isTruth() ? Color.GREEN : Color.RED);
-        this.startingDuration = (this.entry = TruthOrDareRegistry.getEntry(tod)).createTruthOrDare().durationRemaining();
+        this(TruthOrDareRegistry.getEntry(tod), tod.durationRemaining(), player);
     }
 
     @Override

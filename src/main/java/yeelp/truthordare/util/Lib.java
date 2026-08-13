@@ -65,4 +65,41 @@ public class Lib {
     public static int convertMinutesAndSecondsToTicks(int minutes, int seconds) {
         return convertMinutesToTicks(minutes) + convertSecondsToTicks(seconds);
     }
+
+    /**
+     * Convert a time in ticks to a string message in minutes and seconds.
+     * @param ticks a time in ticks
+     * @return A string message displaying how much time corresponds to {@code ticks}.
+     */
+    public static String convertTicksToTime(int ticks) {
+        float seconds = ticks / 20.0f;
+        float minutes = seconds / 60.f;
+        int floorMinutes = (int) minutes;
+        StringBuilder sb = new StringBuilder();
+        if(floorMinutes > 0) {
+            appendPotentiallyPluralTimeUnits(sb, floorMinutes, "minute");
+            if(floorMinutes == minutes) {
+                return sb.toString();
+            }
+            sb.append(" and ");
+        }
+        int secondsLeft = Math.round(seconds) - floorMinutes * 60;
+        appendPotentiallyPluralTimeUnits(sb, secondsLeft, "second");
+        return sb.toString();
+    }
+
+    /**
+     * Get a static {@link Random} instance. Multiple calls to this method will return the same reference.
+     * @return an instance of Random.
+     */
+    public static Random getRNG() {
+        return RNG;
+    }
+
+    private static void appendPotentiallyPluralTimeUnits(StringBuilder sb, int time, String units) {
+        sb.append(time).append(' ').append(units);
+        if(time > 1) {
+            sb.append('s');
+        }
+    }
 }

@@ -6,12 +6,22 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.At.Shift;
+import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+import yeelp.truthordare.api.TODAPI;
+import yeelp.truthordare.event.LivingEntityDeathCallback;
 import yeelp.truthordare.event.LivingEntityHurtCallback;
+import yeelp.truthordare.event.LivingEntityUseItemCallback;
+import yeelp.truthordare.model.TruthsAndDares;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements Attackable, ServerWaypoint {
@@ -23,6 +33,35 @@ public abstract class LivingEntityMixin extends Entity implements Attackable, Se
     @ModifyVariable(method = "damage", at = @At("HEAD"), ordinal = 0, argsOnly = true)
     private float onHurt(float amount, @Local(argsOnly = true) DamageSource source) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        return LivingEntityHurtCallback.EVENT.invoker().onHurt(entity, source, amount);
+        return LivingEntityHurtCallback.EVENT.invoker().apply(entity, source, amount);
+    }
+
+    @Inject(method = "damage", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/LivingEntity;onDeath(Lnet/minecraft/entity/damage/DamageSource;)V"))
+    private void beforeDeath(ServerWorld world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        LivingEntityDeathCallback.EVENT.invoker().onDeath(world, entity, source);
+    }
+
+    @Inject(method = "getNextAirOnLand", at = @At("HEAD"), cancellable = true)
+    private void onGetNextAirOnLand(int air, CallbackInfoReturnable<Integer> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if(entity instanceof PlayerEntity player && TODAPI.accessor.isTruthOrDareActive(player, TruthsAndDares.UPDATE_AQUATIC)) {
+            cir.setReturnValue(air);
+        }
+    }
+
+    @Inject(method = "canBreatheInWater", at = @At("HEAD"), cancellable = true)
+    private void changeCanBreatheUnderwater(CallbackInfoReturnable<Boolean> cir) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if(entity instanceof PlayerEntity player && TODAPI.accessor.isTruthOrDareActive(player, TruthsAndDares.UPDATE_AQUATIC)) {
+            cir.setReturnValue(true);
+        }
+    }
+
+    @SuppressWarnings("DiscouragedShift")
+    @Inject(method = "consumeItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;finishUsing(Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)Lnet/minecraft/item/ItemStack;", shift = Shift.BEFORE))
+    private void onConsume(CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        LivingEntityUseItemCallback.EVENT.invoker().accept(entity, entity.getActiveItem());
     }
 }

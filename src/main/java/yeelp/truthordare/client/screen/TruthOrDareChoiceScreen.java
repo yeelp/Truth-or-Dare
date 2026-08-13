@@ -59,6 +59,7 @@ public final class TruthOrDareChoiceScreen extends Screen {
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float deltaTicks) {
         super.render(context, mouseX, mouseY, deltaTicks);
+        //TODO Client side UI design
     }
 
     private static String getTextFor(TruthOrDareNetworkInfo info) {

@@ -3,10 +3,10 @@ package yeelp.truthordare.model;
 import yeelp.truthordare.ModConsts.TODInitialization;
 import yeelp.truthordare.meta.NeedsInitialization;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
-import yeelp.truthordare.model.dares.EndBlockBreakerDare;
-import yeelp.truthordare.model.dares.NetherBlockBreakerDare;
-import yeelp.truthordare.model.dares.OverworldBlockBreakerDare;
+import yeelp.truthordare.model.dares.*;
 import yeelp.truthordare.model.truths.HalfDamageAuraTruth;
+import yeelp.truthordare.model.truths.MobDuplicatorTruth;
+import yeelp.truthordare.model.truths.UpdateAquaticTruth;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -17,20 +17,33 @@ public final class TruthsAndDares {
 
     //TRUTHS
     public static final TruthOrDareRegistryEntry HALF_DAMAGE_AURA;
+    public static final TruthOrDareRegistryEntry MOB_DUPLICATOR;
+    public static final TruthOrDareRegistryEntry UPDATE_AQUATIC;
 
     //DARES
+    public static final TruthOrDareRegistryEntry ARMOR_UP;
+    public static final TruthOrDareRegistryEntry BAKER;
+    public static final TruthOrDareRegistryEntry BAT_KILLER;
     public static final TruthOrDareRegistryEntry BLOCK_BREAKER_END;
     public static final TruthOrDareRegistryEntry BLOCK_BREAKER_NETHER;
     public static final TruthOrDareRegistryEntry BLOCK_BREAKER_OVERWORLD;
+    public static final TruthOrDareRegistryEntry EYE_FOR_EYE;
+    public static final TruthOrDareRegistryEntry TOTALLY_SAFE_SOUP;
 
     static {
         //TRUTHS
         HALF_DAMAGE_AURA = createRegistryEntry(HalfDamageAuraTruth::new);
-
+        MOB_DUPLICATOR = createRegistryEntry(MobDuplicatorTruth::new);
+        UPDATE_AQUATIC = createRegistryEntry(UpdateAquaticTruth::new);
         //DARES
+        ARMOR_UP = createRegistryEntry(ArmorUpDare::new);
+        BAKER = createRegistryEntry(BakerDare::new);
+        BAT_KILLER = createRegistryEntry(BatKillerDare::new);
         BLOCK_BREAKER_END = createRegistryEntry(EndBlockBreakerDare::new);
         BLOCK_BREAKER_NETHER = createRegistryEntry(NetherBlockBreakerDare::new);
         BLOCK_BREAKER_OVERWORLD = createRegistryEntry(OverworldBlockBreakerDare::new);
+        EYE_FOR_EYE = createRegistryEntry(EyeForEyeDare::new);
+        TOTALLY_SAFE_SOUP = createRegistryEntry(TotallySafeSoupDare::new);
     }
 
     @Initializer

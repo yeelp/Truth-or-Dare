@@ -38,6 +38,7 @@ public abstract class AbstractTruthOrDare implements ITruthOrDare {
             this.tickAdditionalEffectLogic(player);
             if(this.shouldEndEarly(player)) {
                 this.duration = 0;
+                this.end(player);
             }
         }
     }

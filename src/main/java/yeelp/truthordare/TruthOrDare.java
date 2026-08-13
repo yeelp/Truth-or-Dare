@@ -12,4 +12,9 @@ public final class TruthOrDare extends AbstractTODModInitializer {
     public static Identifier createIdentifier(String id) {
         return Identifier.of(ModConsts.MODID, id);
     }
+
+    @Override
+    protected void beforeClassInitialization() {
+        ModConfig.init();
+    }
 }

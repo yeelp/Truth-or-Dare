@@ -16,6 +16,7 @@ import java.util.Optional;
 
 public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter implements BlockBreakCallback {
     private static final int DURATION = Lib.convertMinutesToTicks(3);
+    private static final String TIME = Lib.convertTicksToTime(DURATION);
     private static final String TARGET_KEY = "target";
     private static boolean callbackRegistered = false;
     private BlockState target;
@@ -59,7 +60,7 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
 
     @Override
     public String getDescription() {
-        return "Break %d %s in 3 minutes!".formatted(this.getCountLeft(), this.target.getBlock().getName().getString());
+        return "Break %d %s in %s!".formatted(this.getCountLeft(), this.target.getBlock().getName().getString(), TIME);
     }
 
     @Override
@@ -74,7 +75,7 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
 
     @Override
     public Optional<String> getProgressBarText() {
-        return Optional.of(String.format("%s: %d %s left", this.getDisplayName(), this.getCountLeft(), this.target.getBlock().getName()));
+        return Optional.of("%s: %d %s left".formatted(this.getDisplayName(), this.getCountLeft(), this.target.getBlock().getName().getString()));
     }
 
     @Override

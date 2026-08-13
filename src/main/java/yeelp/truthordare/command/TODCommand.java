@@ -27,7 +27,6 @@ import yeelp.truthordare.event.handler.TODEffectTracker;
 import yeelp.truthordare.meta.NeedsInitialization;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
 import yeelp.truthordare.model.ITruthOrDare;
-import yeelp.truthordare.model.PlayerTruthOrDareEffectState;
 import yeelp.truthordare.model.TruthOrDareRegistry;
 import yeelp.truthordare.model.TruthOrDareRegistryEntry;
 
@@ -51,14 +50,14 @@ public final class TODCommand {
                 .then(TODSubCommand("applicable", TruthOrDareOption::applicableCommand, (src) -> applicableTruthsAndDaresSatisfyingFilter(src, Predicates.alwaysTrue())))
                 .then(CommandManager.literal("promptTruthOrDare").executes((ctx) -> {
                     PlayerEntity player = ctx.getSource().getPlayer();
-                    TODAPI.mutator.modifyEffectState(player, PlayerTruthOrDareEffectState::endGracePeriod);
+                    TODAPI.mutator.endGracePeriod(player);
                     TODEffectTracker.prompt(player);
                     return Command.SINGLE_SUCCESS;
                 }))
-                .then(CommandManager.literal("gracePeriod").then(CommandManager.argument("time", IntegerArgumentType.integer(0))).executes((ctx) -> {
-                    TODAPI.mutator.modifyEffectState(ctx.getSource().getPlayer(), (ptodes) -> ptodes.grantGracePeriod(IntegerArgumentType.getInteger(ctx, "time")));
+                .then(CommandManager.literal("gracePeriod").then(CommandManager.argument("time", IntegerArgumentType.integer(0)).executes((ctx) -> {
+                    TODAPI.mutator.grantGracePeriod(ctx.getSource().getPlayer(), IntegerArgumentType.getInteger(ctx, "time"));
                     return Command.SINGLE_SUCCESS;
-                }))
+                })))
         ));
     }
 

@@ -12,6 +12,7 @@ import yeelp.truthordare.event.PlayerTickCallback;
 import yeelp.truthordare.meta.NeedsInitialization;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
 import yeelp.truthordare.model.ITruthOrDare;
+import yeelp.truthordare.model.ServerProgressBarState;
 import yeelp.truthordare.network.TODChoicePayload;
 import yeelp.truthordare.network.TruthOrDareNetworkInfo;
 import yeelp.truthordare.util.PlayerUtils;
@@ -37,6 +38,7 @@ public final class TODEffectTracker implements PlayerTickCallback {
                     effectsToRemove.add(tod);
                 }
             }
+            ServerProgressBarState.getInstance().getOrCreateBarManager(player).tick();
             effectsToRemove.forEach(ptodes::removeTruthOrDare);
             ptodes.tickGracePeriod();
             if(!player.isDead() && ptodes.hasGracePeriodExpired() && ptodes.isEmpty() && !CACHED_CHOICES.containsKey(player.getUuid())) {

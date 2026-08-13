@@ -1,6 +1,8 @@
 package yeelp.truthordare;
 
 import com.google.common.base.Functions;
+import net.minecraft.util.ErrorReporter;
+import net.minecraft.util.ErrorReporter.Logging;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -11,6 +13,7 @@ public final class TODLogger {
     private static TODLogger instance;
     private static boolean created = false;
     private Logger logger;
+    private ErrorReporter errorReporter;
     private static final String LOG_PREFIX = createPrefix();
     private static final String DEBUG_LOG_PREFIX = createPrefix("(DEBUG)");
     private static final String FATAL_LOG_PREFIX = createPrefix("(FATAL)");
@@ -28,6 +31,7 @@ public final class TODLogger {
         }
         created = true;
         getInstance().logger = LoggerFactory.getLogger(ModConsts.MODID);
+        getInstance().errorReporter = new Logging(getInstance().logger);
     }
 
     private void log(String prefix, String msg, BiConsumer<Logger, String> logAction) {
@@ -73,4 +77,7 @@ public final class TODLogger {
         return createPrefix("");
     }
 
+    public ErrorReporter getErrorReporter() {
+        return this.errorReporter;
+    }
 }

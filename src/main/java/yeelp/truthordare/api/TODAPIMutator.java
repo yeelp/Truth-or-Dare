@@ -41,4 +41,17 @@ public interface TODAPIMutator {
      * @param action modification to make
      */
     void modifyEffectState(PlayerEntity player, Consumer<PlayerTruthOrDareEffectState> action);
+
+    /**
+     * Give the specified player a grace period whereupon they will not receive truth or dare question prompts. Any existing truths or dares remain in effect.
+     * @param player player to grant the grace period to
+     * @param time the amount of time to grant.
+     */
+    void grantGracePeriod(PlayerEntity player, int time);
+
+    /**
+     * Prematurely end the player's grace period. If this player has no truths or dares active, this will immediately give them a prompt.
+     * @param player player to remove grace period from.
+     */
+    void endGracePeriod(PlayerEntity player);
 }
