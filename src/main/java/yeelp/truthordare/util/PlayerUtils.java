@@ -1,5 +1,6 @@
 package yeelp.truthordare.util;
 
+import com.google.common.collect.Iterators;
 import net.minecraft.entity.EquipmentSlot;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
@@ -11,6 +12,8 @@ import net.minecraft.world.World;
 import java.util.Iterator;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Predicate;
 
 public abstract class PlayerUtils {
 
@@ -34,6 +37,12 @@ public abstract class PlayerUtils {
 
     public static Iterator<ItemStack> getArmorIterator(PlayerEntity player) {
         return new ArmorIterator(player);
+    }
+
+    public static int getItemCount(PlayerEntity player, Predicate<ItemStack> p) {
+        AtomicInteger i = new AtomicInteger();
+        Iterators.filter(player.getInventory().iterator(), p::test).forEachRemaining((s) -> i.addAndGet(s.getCount()));
+        return i.get();
     }
 
     private static final class ArmorIterator implements Iterator<ItemStack> {

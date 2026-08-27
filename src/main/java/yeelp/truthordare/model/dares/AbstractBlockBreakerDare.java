@@ -1,5 +1,6 @@
 package yeelp.truthordare.model.dares;
 
+import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
@@ -13,21 +14,30 @@ import yeelp.truthordare.model.ITruthOrDare;
 import yeelp.truthordare.util.Lib;
 
 import java.util.Optional;
+import java.util.Set;
 
 public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter implements BlockBreakCallback {
+
     private static final int DURATION = Lib.convertMinutesToTicks(3);
-    private static final String TIME = Lib.convertTicksToTime(DURATION);
     private static final String TARGET_KEY = "target";
     private static boolean callbackRegistered = false;
+    private static final String DISPLAY_NAME = "Block Breaker",
+            DESC_TEMPLATE = "Break %%d %%s in %s!".formatted(Lib.convertTicksToTime(DURATION)),
+            DISPLAY_TEMPLATE = "%s: %%d %%s left".formatted(DISPLAY_NAME);
+
     private BlockState target;
 
     protected AbstractBlockBreakerDare() {
         this(64);
     }
 
-    protected AbstractBlockBreakerDare(int count) {
-        super(DURATION, count);
+    protected AbstractBlockBreakerDare(int duration, int count) {
+        super(duration, count);
         this.target = this.getRandomBlockTarget();
+    }
+
+    protected AbstractBlockBreakerDare(int count) {
+        this(DURATION, count);
     }
 
     protected abstract BlockState getRandomBlockTarget();
@@ -36,6 +46,7 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
     public void readFromNbt(NbtCompound nbt) {
         super.readFromNbt(nbt);
         this.target = nbt.get(TARGET_KEY, BlockState.CODEC).orElseGet(this::getRandomBlockTarget);
+
     }
 
     @Override
@@ -43,11 +54,6 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
         NbtCompound nbt = super.writeToNbt();
         nbt.put(TARGET_KEY, BlockState.CODEC, this.target);
         return nbt;
-    }
-
-    @Override
-    public void apply(PlayerEntity player) {
-        //nothing
     }
 
     @Override
@@ -60,28 +66,27 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
 
     @Override
     public String getDescription() {
-        return "Break %d %s in %s!".formatted(this.getCountLeft(), this.target.getBlock().getName().getString(), TIME);
+        return DESC_TEMPLATE.formatted(this.getCountLeft(), this.target.getBlock().getName().getString());
     }
 
     @Override
     public String getDisplayName() {
-        return "Block Breaker";
+        return DISPLAY_NAME;
     }
 
-    @Override
-    protected void tickAdditionalEffectLogic(PlayerEntity player) {
-        //nothing
+    protected String getSuperDisplayName() {
+        return super.getDisplayName();
     }
 
     @Override
     public Optional<String> getProgressBarText() {
-        return Optional.of("%s: %d %s left".formatted(this.getDisplayName(), this.getCountLeft(), this.target.getBlock().getName().getString()));
+        return Optional.of(DISPLAY_TEMPLATE.formatted(this.getCountLeft(), this.target.getBlock().getName().getString()));
     }
 
     @Override
-    public void onBlockBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+    public final void onBlockBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
         for(ITruthOrDare tod : TODAPI.accessor.getPlayerTruthOrDareEffectState(player)) {
-            if(tod instanceof AbstractBlockBreakerDare dare && state.getBlock() == dare.target.getBlock() && this.areOtherChecksMet(world, player, pos, state, blockEntity, tool)) {
+            if(tod instanceof AbstractBlockBreakerDare dare && state.getBlock() == dare.target.getBlock() && dare.areOtherChecksMet(world, player, pos, state, blockEntity, tool)) {
                 dare.tickCounter();
             }
         }
@@ -89,5 +94,9 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
 
     protected boolean areOtherChecksMet(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
         return true;
+    }
+
+    protected static Set<BlockState> mapBlocksToBlockState(Block... blocks) {
+        return Lib.collectToSet(Block::getDefaultState, blocks);
     }
 }

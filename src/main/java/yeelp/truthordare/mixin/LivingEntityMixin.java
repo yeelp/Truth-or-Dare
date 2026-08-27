@@ -12,7 +12,6 @@ import net.minecraft.world.World;
 import net.minecraft.world.waypoint.ServerWaypoint;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.At.Shift;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -58,8 +57,7 @@ public abstract class LivingEntityMixin extends Entity implements Attackable, Se
         }
     }
 
-    @SuppressWarnings("DiscouragedShift")
-    @Inject(method = "consumeItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;finishUsing(Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)Lnet/minecraft/item/ItemStack;", shift = Shift.BEFORE))
+    @Inject(method = "consumeItem", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;finishUsing(Lnet/minecraft/world/World;Lnet/minecraft/entity/LivingEntity;)Lnet/minecraft/item/ItemStack;"))
     private void onConsume(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         LivingEntityUseItemCallback.EVENT.invoker().accept(entity, entity.getActiveItem());

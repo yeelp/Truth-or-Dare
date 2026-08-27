@@ -14,16 +14,13 @@ import net.minecraft.text.Text;
 import net.minecraft.util.Pair;
 
 import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 
-public abstract class AbstractItemDare<T> extends AbstractDare {
+public abstract class AbstractItemDare<T> extends AbstractDareWithUUID {
     private static final String UUID_LEAST = "UUIDLeast", UUID_MOST = "UUIDMost";
-    private UUID uuid;
 
     protected AbstractItemDare(int duration) {
         super(duration);
-        this.uuid = UUID.randomUUID();
     }
 
     @Override
@@ -46,29 +43,11 @@ public abstract class AbstractItemDare<T> extends AbstractDare {
 
     protected abstract Pair<ComponentType<T>, T> getComponent(DynamicRegistryManager manager);
 
-    @Override
-    public NbtCompound writeToNbt() {
-        NbtCompound nbt = super.writeToNbt();
-        return this.writeUUIDToNBT(nbt);
-    }
-
-    private NbtCompound writeUUIDToNBT(NbtCompound nbt) {
-        nbt.putLong(UUID_LEAST, this.uuid.getLeastSignificantBits());
-        nbt.putLong(UUID_MOST, this.uuid.getMostSignificantBits());
-        return nbt;
-    }
-
-    @Override
-    public void readFromNbt(NbtCompound nbt) {
-        super.readFromNbt(nbt);
-        this.uuid = new UUID(nbt.getLong(UUID_MOST, 0L), nbt.getLong(UUID_LEAST, 0L));
-    }
-
     protected final boolean isStack(ItemStack stack) {
         NbtComponent comp = stack.get(DataComponentTypes.CUSTOM_DATA);
         if(comp != null) {
             AtomicBoolean match = new AtomicBoolean();
-            comp.apply((nbt) -> match.set(this.uuid.getMostSignificantBits() == nbt.getLong(UUID_MOST, 0L) && this.uuid.getLeastSignificantBits() == nbt.getLong(UUID_LEAST, 0L)));
+            comp.apply((nbt) -> match.set(this.getUUID().getMostSignificantBits() == nbt.getLong(UUID_MOST, 0L) && this.getUUID().getLeastSignificantBits() == nbt.getLong(UUID_LEAST, 0L)));
             return match.get();
         }
         return false;
@@ -86,11 +65,6 @@ public abstract class AbstractItemDare<T> extends AbstractDare {
         super.end(player);
     }
 
-
-    @Override
-    protected void tickAdditionalEffectLogic(PlayerEntity player) {
-        //nothing
-    }
 
     @Override
     public boolean applicable(PlayerEntity player) {

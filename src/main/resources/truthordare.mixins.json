@@ -8,7 +8,10 @@
     "ItemStackMixin",
     "LivingEntityASMMixin",
     "LivingEntityMixin",
-    "PlayerMixin"
+    "PlayerMixin",
+    "SculkShriekerWarningManagerMixin",
+    "ServerPlayerInteractionManagerMixin",
+    "ServerWorldMixin"
   ],
   "injectors": {
     "defaultRequire": 1

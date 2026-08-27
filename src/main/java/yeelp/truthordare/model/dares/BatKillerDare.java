@@ -15,15 +15,10 @@ import java.util.Optional;
 
 public final class BatKillerDare extends AbstractDare implements LivingEntityDeathCallback {
     private static final int DURATION = Lib.convertMinutesToTicks(3);
-    private static final String DESC = String.format("Kill a Bat within %s.", Lib.convertTicksToTime(DURATION));
+    private static final String DESC = "Kill a Bat within %s.".formatted(Lib.convertTicksToTime(DURATION));
 
     public BatKillerDare() {
         super(DURATION);
-    }
-
-    @Override
-    protected void tickAdditionalEffectLogic(PlayerEntity player) {
-        //nothing
     }
 
     @Override
@@ -57,14 +52,9 @@ public final class BatKillerDare extends AbstractDare implements LivingEntityDea
     }
 
     @Override
-    public void apply(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
     public void onDeath(ServerWorld world, LivingEntity target, DamageSource src) {
         if(src.getAttacker() instanceof PlayerEntity player && target instanceof BatEntity && !player.getEntityWorld().isClient()) {
-            TODAPI.accessor.getTruthOrDare(player, this.getClass()).ifPresent(BatKillerDare::markCompleted);
+            TODAPI.accessor.getTruthOrDare(player, this.getClass()).ifPresent(AbstractDare::markCompleted);
         }
     }
 }

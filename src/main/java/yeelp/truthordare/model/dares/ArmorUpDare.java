@@ -19,7 +19,10 @@ import java.util.function.Predicate;
 public final class ArmorUpDare extends AbstractDare {
 
     private static final int DURATION = Lib.convertMinutesToTicks(4);
-    private static final String TIME = Lib.convertTicksToTime(DURATION), OPTION_KEY = "option";
+    private static final String DISPLAY_NAME = "Armor Up",
+            DESC_TEMPLATE = "Equip full %%s armor in %s.".formatted(Lib.convertTicksToTime(DURATION)),
+            DISPLAY_TEMPLATE = "%s: Get full %%s armor".formatted(DISPLAY_NAME),
+            OPTION_KEY = "option";
     private ArmorOption option;
 
     public ArmorUpDare() {
@@ -76,7 +79,7 @@ public final class ArmorUpDare extends AbstractDare {
 
     @Override
     public Optional<String> getProgressBarText() {
-        return Optional.of("%s: Get full %s armor".formatted(this.getDisplayName(), this.option.getName()));
+        return Optional.of(DISPLAY_TEMPLATE.formatted(this.option.getName()));
     }
 
     @Override
@@ -85,8 +88,13 @@ public final class ArmorUpDare extends AbstractDare {
     }
 
     @Override
+    public String getDisplayName() {
+        return DISPLAY_NAME;
+    }
+
+    @Override
     public String getDescription() {
-        return "Equip full %s armor in %s.".formatted(this.option.getName(), TIME);
+        return DESC_TEMPLATE.formatted(this.option.getName());
     }
 
     @Override
@@ -101,8 +109,4 @@ public final class ArmorUpDare extends AbstractDare {
         return !PlayerUtils.isPlayerInDimension(player, World.END) && Iterators.any(PlayerUtils.getArmorIterator(player), ItemStack::isEmpty);
     }
 
-    @Override
-    public void apply(PlayerEntity player) {
-        //nothing
-    }
 }

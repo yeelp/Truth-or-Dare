@@ -16,15 +16,10 @@ import java.util.Optional;
 public final class EyeForEyeDare extends AbstractDare implements LivingEntityUseItemCallback {
 
     private static final int DURATION = Lib.convertMinutesAndSecondsToTicks(1, 30);
-    private static final String DESC = String.format("Eat a Spider Eye within %s.", Lib.convertTicksToTime(DURATION));
+    private static final String DESC = "Eat a Spider Eye within %s.".formatted(Lib.convertTicksToTime(DURATION));
 
     public EyeForEyeDare() {
         super(DURATION);
-    }
-
-    @Override
-    protected void tickAdditionalEffectLogic(PlayerEntity player) {
-        //nothing
     }
 
     @Override
@@ -58,17 +53,12 @@ public final class EyeForEyeDare extends AbstractDare implements LivingEntityUse
     }
 
     @Override
-    public void apply(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
     public void accept(LivingEntity livingEntity, ItemStack itemStack) {
         if(Callback.isNonPlayerOrClientSided(livingEntity)) {
             return;
         }
         if(itemStack.getItem() == Items.SPIDER_EYE) {
-            TODAPI.accessor.getTruthOrDare((PlayerEntity) livingEntity, this.getClass()).ifPresent(EyeForEyeDare::markCompleted);
+            TODAPI.accessor.getTruthOrDare((PlayerEntity) livingEntity, this.getClass()).ifPresent(AbstractDare::markCompleted);
         }
     }
 }

@@ -56,6 +56,16 @@ public abstract class AbstractDare extends AbstractTruthOrDare implements IDare 
     }
 
     @Override
+    protected void tickAdditionalEffectLogic(PlayerEntity player) {
+        //nothing
+    }
+
+    @Override
+    public void apply(PlayerEntity player) {
+        //nothing
+    }
+
+    @Override
     protected boolean shouldEndEarly(PlayerEntity player) {
         return this.isCompleted();
     }
