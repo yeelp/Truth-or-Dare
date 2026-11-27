@@ -63,7 +63,7 @@ public final class TruthOrDareChoiceScreen extends Screen {
     }
 
     private static String getTextFor(TruthOrDareNetworkInfo info) {
-        if(ModConfig.getInstance().game.difficultyMode.option().shouldShowInfo()) {
+        if(ModConfig.getInstance().game.getTODDifficultyMode().shouldShowInfo()) {
             Iterator<String> strings = Arrays.stream(info.description().split(" ")).iterator();
             StringBuilder sb = new StringBuilder();
             while(strings.hasNext()) {

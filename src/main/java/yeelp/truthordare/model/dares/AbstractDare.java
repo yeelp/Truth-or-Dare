@@ -48,10 +48,10 @@ public abstract class AbstractDare extends AbstractTruthOrDare implements IDare 
     @Override
     public void end(PlayerEntity player) {
         if(!this.isCompleted()) {
-            ModConfig.getInstance().game.difficultyMode.option().onFailedDare(player);
+            ModConfig.getInstance().game.getTODDifficultyMode().onFailedDare(player);
         }
         else if(!this.forced) {
-            TODAPI.mutator.grantGracePeriod(player, ModConfig.getInstance().game.gracePeriodOnCompletedDare.option());
+            TODAPI.mutator.grantGracePeriod(player, ModConfig.getInstance().game.getGracePeriodOnCompletedDare());
         }
     }
 

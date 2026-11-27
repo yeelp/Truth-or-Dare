@@ -57,16 +57,6 @@ public final class UpdateAquaticTruth extends AbstractTruth {
     }
 
     @Override
-    public void apply(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
-    public void end(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
     public String getDisplayName() {
         return "Update Aquatic";
     }

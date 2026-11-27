@@ -3,10 +3,12 @@ package yeelp.truthordare;
 import com.google.common.collect.Lists;
 import com.google.common.collect.Maps;
 import io.github.classgraph.ClassGraph;
+import io.github.classgraph.ClassInfoList;
 import io.github.classgraph.ScanResult;
 import yeelp.truthordare.meta.NeedsInitialization;
 import yeelp.truthordare.meta.NeedsInitialization.InitializationSide;
 import yeelp.truthordare.meta.NeedsInitialization.Initializer;
+import yeelp.truthordare.util.AbstractClasspathScanner;
 
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -16,21 +18,25 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 
-public final class AnnotationScanner {
-    private List<Class<?>> info;
+public final class AnnotationScanner extends AbstractClasspathScanner {
     private final InitializationSide side;
 
     AnnotationScanner(InitializationSide side) {
+        super("TOD Initialization Scanner "+side.toString());
         this.side = side;
     }
 
-    public void scanProject() {
-        try(ScanResult result = new ClassGraph().overrideClassLoaders(this.getClass().getClassLoader()).enableClassInfo().enableAnnotationInfo().acceptPackages("yeelp."+ModConsts.MODID).scan()) {
-            this.info = result.getClassesWithAnnotation(NeedsInitialization.class).filter((info) -> info.getAnnotationInfo(NeedsInitialization.class).toStringWithSimpleNames().contains(InitializationSide.class.getSimpleName().concat(".").concat(this.side.toString()))).loadClasses();
-            TODLogger.getInstance().debug(String.format("Found %d classes needing initialization", this.info.size()));
-        }
+    @Override
+    protected ClassGraph setUpClassGraphSpecific(ClassGraph graph) {
+        return graph.enableAnnotationInfo();
     }
 
+    @Override
+    protected ClassInfoList parseScanResult(ScanResult result) {
+        return result.getClassesWithAnnotation(NeedsInitialization.class).filter((info) -> info.getAnnotationInfo(NeedsInitialization.class).toStringWithSimpleNames().contains(InitializationSide.class.getSimpleName().concat(".").concat(this.side.toString())));
+    }
+
+    @Override
     public void initialize() {
         List<String> loaded = Lists.newArrayList();
         Map<Class<?>, Integer> visited = Maps.newHashMap();
@@ -56,7 +62,7 @@ public final class AnnotationScanner {
                 this.info.add(clazz);
                 if(!loadedSomething && visited.merge(clazz, meta.dependencies().length, (i, j) -> --i) <= 0) {
                     //Likely has a circular dependency
-                    TODLogger.getInstance().fatal("Can not load "+clazz.getSimpleName()+"after "+meta.dependencies().length+" tries!");
+                    TODLogger.getInstance().fatal("Can not load "+clazz.getSimpleName()+" after "+meta.dependencies().length+" tries!");
                     throw new RuntimeException("Can not load everything in time!");
                 }
                 loadedSomething = false;

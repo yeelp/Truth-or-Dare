@@ -19,4 +19,8 @@ public final class ServerProgressBarState {
     public PlayerProgressBarManager getOrCreateBarManager(PlayerEntity player) {
         return this.managers.computeIfAbsent(player.getUuid(), (uuid) -> new PlayerProgressBarManager(player));
     }
+
+    public void removeBarManager(PlayerEntity player) {
+        this.managers.remove(player.getUuid());
+    }
 }

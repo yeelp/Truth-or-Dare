@@ -3,7 +3,6 @@ package yeelp.truthordare.model.dares;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.entity.BeehiveBlockEntity;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.player.PlayerEntity;
@@ -11,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import net.minecraft.world.biome.BiomeKeys;
+import yeelp.truthordare.util.DimensionVariant;
 import yeelp.truthordare.util.Lib;
 import yeelp.truthordare.util.PlayerUtils;
 import yeelp.truthordare.util.TODLib;
@@ -48,11 +48,12 @@ public final class BeefoulingDare extends AbstractBlockBreakerDare {
     }
 
     @Override
-    protected boolean areOtherChecksMet(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+    protected boolean areOtherChecksMet(World world, PlayerEntity player, BlockPos pos, BlockState state) {
+        ItemStack tool = player.getMainHandStack();
         if(EnchantmentHelper.getLevel(player.getRegistryManager().getEntryOrThrow(Enchantments.SILK_TOUCH), tool) > 0) {
             return false;
         }
-        if(blockEntity instanceof BeehiveBlockEntity hive) {
+        if(world.getBlockEntity(pos) instanceof BeehiveBlockEntity hive) {
             return !hive.hasNoBees();
         }
         return false;
@@ -65,6 +66,11 @@ public final class BeefoulingDare extends AbstractBlockBreakerDare {
 
     @Override
     public boolean applicable(PlayerEntity player) {
-        return player.getY() >= PlayerUtils.getServerWorldFromPlayer(player).getChunkManager().getChunkGenerator().getSeaLevel() && BIOME_FILTER.test(player);
+        return super.applicable(player) && player.getY() >= PlayerUtils.getServerWorldFromPlayer(player).getChunkManager().getChunkGenerator().getSeaLevel() && BIOME_FILTER.test(player);
+    }
+
+    @Override
+    public DimensionVariant getSpecificDimension() {
+        return DimensionVariant.OVERWORLD;
     }
 }

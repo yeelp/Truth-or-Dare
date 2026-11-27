@@ -2,21 +2,21 @@ package yeelp.truthordare.model.dares;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NbtCompound;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import yeelp.truthordare.api.TODAPI;
 import yeelp.truthordare.event.BlockBreakCallback;
+import yeelp.truthordare.event.Callback;
 import yeelp.truthordare.model.ITruthOrDare;
+import yeelp.truthordare.util.IDimensionVariable;
 import yeelp.truthordare.util.Lib;
 
 import java.util.Optional;
 import java.util.Set;
 
-public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter implements BlockBreakCallback {
+public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter implements BlockBreakCallback, IDimensionVariable {
 
     private static final int DURATION = Lib.convertMinutesToTicks(3);
     private static final String TARGET_KEY = "target";
@@ -70,6 +70,11 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
     }
 
     @Override
+    public String getName() {
+        return this.getSpecificDimension().addNameSuffix("blockbreaker");
+    }
+
+    @Override
     public String getDisplayName() {
         return DISPLAY_NAME;
     }
@@ -79,20 +84,28 @@ public abstract class AbstractBlockBreakerDare extends AbstractDareWithCounter i
     }
 
     @Override
+    public boolean applicable(PlayerEntity player) {
+        return this.getSpecificDimension().isInDimension(player);
+    }
+
+    @Override
     public Optional<String> getProgressBarText() {
         return Optional.of(DISPLAY_TEMPLATE.formatted(this.getCountLeft(), this.target.getBlock().getName().getString()));
     }
 
     @Override
-    public final void onBlockBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+    public final void onBlockBreak(World world, PlayerEntity player, BlockPos pos, BlockState state) {
+        if(Callback.isNonPlayerOrClientSided(player)) {
+            return;
+        }
         for(ITruthOrDare tod : TODAPI.accessor.getPlayerTruthOrDareEffectState(player)) {
-            if(tod instanceof AbstractBlockBreakerDare dare && state.getBlock() == dare.target.getBlock() && dare.areOtherChecksMet(world, player, pos, state, blockEntity, tool)) {
+            if(tod instanceof AbstractBlockBreakerDare dare && state.getBlock() == dare.target.getBlock() && dare.areOtherChecksMet(world, player, pos, state)) {
                 dare.tickCounter();
             }
         }
     }
 
-    protected boolean areOtherChecksMet(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+    protected boolean areOtherChecksMet(World world, PlayerEntity player, BlockPos pos, BlockState state) {
         return true;
     }
 

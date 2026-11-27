@@ -13,10 +13,12 @@ import yeelp.truthordare.util.Lib;
 import yeelp.truthordare.util.PlayerUtils;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 
 public final class DragonMintDare extends AbstractDare implements ItemUseCallback {
     private static final int DURATION = Lib.convertMinutesToTicks(1);
     private static final String DESC = "Get some Dragon's Breath in %s.".formatted(Lib.convertTicksToTime(DURATION));
+    private static final Predicate<ItemStack> DRAGON_BREATH_CHECK = (stack) -> stack.getItem() == Items.DRAGON_BREATH;
     private int countBefore = -1;
 
     public DragonMintDare() {
@@ -28,7 +30,7 @@ public final class DragonMintDare extends AbstractDare implements ItemUseCallbac
         TODAPI.accessor.getTruthOrDare(player, DragonMintDare.class).ifPresent((dare) -> {
             if(result instanceof ActionResult.Success success) {
                 ItemStack resultStack = success.getNewHandStack();
-                if(resultStack != null && PlayerUtils.getItemCount(player, (s) -> s.getItem() == Items.DRAGON_BREATH) == dare.countBefore + 1) {
+                if(resultStack != null && PlayerUtils.getItemCount(player, DRAGON_BREATH_CHECK) == dare.countBefore + 1) {
                     dare.markCompleted();
                 }
             }
@@ -36,10 +38,14 @@ public final class DragonMintDare extends AbstractDare implements ItemUseCallbac
     }
 
     @Override
-    public void onItemUsePre(ServerPlayerEntity player, World world, ItemStack stack, Hand hand) {
-        if(stack.getItem() == Items.GLASS_BOTTLE) {
-            TODAPI.accessor.getTruthOrDare(player, DragonMintDare.class).ifPresent((dare) -> dare.countBefore = PlayerUtils.getItemCount(player, (s) -> s.getItem() == Items.DRAGON_BREATH));
+    public boolean onItemUsePre(Side side, PlayerEntity player, World world, ItemStack stack, Hand hand) {
+        if(side == Side.CLIENT) {
+            return false;
         }
+        if(stack.getItem() == Items.GLASS_BOTTLE) {
+            TODAPI.accessor.getTruthOrDare(player, DragonMintDare.class).ifPresent((dare) -> dare.countBefore = PlayerUtils.getItemCount(player, DRAGON_BREATH_CHECK));
+        }
+        return false;
     }
 
     @Override

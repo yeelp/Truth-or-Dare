@@ -7,6 +7,8 @@ import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.loot.LootTable;
+import net.minecraft.registry.RegistryKey;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.world.World;
 import net.minecraft.world.waypoint.ServerWaypoint;
@@ -17,10 +19,9 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 import yeelp.truthordare.api.TODAPI;
-import yeelp.truthordare.event.LivingEntityDeathCallback;
-import yeelp.truthordare.event.LivingEntityHurtCallback;
-import yeelp.truthordare.event.LivingEntityUseItemCallback;
+import yeelp.truthordare.event.*;
 import yeelp.truthordare.model.TruthsAndDares;
+import yeelp.truthordare.model.truths.SimochiTruth;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin extends Entity implements Attackable, ServerWaypoint {
@@ -61,5 +62,30 @@ public abstract class LivingEntityMixin extends Entity implements Attackable, Se
     private void onConsume(CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
         LivingEntityUseItemCallback.EVENT.invoker().accept(entity, entity.getActiveItem());
+    }
+
+    @Inject(method = "jump", at = @At("HEAD"), cancellable = true)
+    private void onJump(CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if(LivingEntityAllowJumpCallback.EVENT.invoker().test(entity)) {
+            ci.cancel();
+        }
+    }
+
+    @Inject(method = "dropLoot(Lnet/minecraft/server/world/ServerWorld;Lnet/minecraft/entity/damage/DamageSource;ZLnet/minecraft/registry/RegistryKey;)V", at = @At("HEAD"), cancellable = true)
+    private void onDropLoot(ServerWorld world, DamageSource damageSource, boolean causedByPlayer, RegistryKey<LootTable> lootTableKey, CallbackInfo ci) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if(LivingEntityAllowDropsCallback.EVENT.invoker().test(entity, damageSource)) {
+            ci.cancel();
+        }
+    }
+
+    @ModifyVariable(method = "heal", at = @At("HEAD"), ordinal = 0, argsOnly = true)
+    private float changeHeal(float original) {
+        LivingEntity entity = (LivingEntity) (Object) this;
+        if(entity instanceof PlayerEntity player) {
+             return SimochiTruth.processHeal(player, original);
+        }
+        return original;
     }
 }

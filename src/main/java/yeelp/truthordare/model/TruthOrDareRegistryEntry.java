@@ -1,6 +1,7 @@
 package yeelp.truthordare.model;
 
 import net.minecraft.entity.player.PlayerEntity;
+import yeelp.truthordare.event.PlayerTickCallback;
 
 import java.util.function.Supplier;
 
@@ -35,6 +36,9 @@ public final class TruthOrDareRegistryEntry {
 
     public void registerCallbacks() {
         this.instance.registerCallbacks();
+        if(instance instanceof IClientSideSyncable syncable) {
+            PlayerTickCallback.EVENT.register(syncable);
+        }
     }
 
     public boolean isTruth() {

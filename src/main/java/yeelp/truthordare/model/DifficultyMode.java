@@ -1,13 +1,10 @@
 package yeelp.truthordare.model;
 
-import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.DynamicRegistryManager;
-import net.minecraft.registry.RegistryKeys;
-import yeelp.truthordare.ModConsts;
 import yeelp.truthordare.util.PlayerUtils;
+import yeelp.truthordare.util.TODDamageSources;
 
 public enum DifficultyMode {
     EASY(true) {
@@ -23,7 +20,7 @@ public enum DifficultyMode {
     NORMAL {
         @Override
         public void onFailedDare(PlayerEntity player) {
-            player.damage(PlayerUtils.getServerWorldFromPlayer(player), DifficultyMode.getLostDareDamageSource(player.getRegistryManager()), Float.MAX_VALUE);
+            player.damage(PlayerUtils.getServerWorldFromPlayer(player), TODDamageSources.lostDare(player.getRegistryManager()), Float.MAX_VALUE);
         }
     },
     HARD {
@@ -41,7 +38,6 @@ public enum DifficultyMode {
         }
     };
 
-    private static DamageSource lostDareDamageSource;
     private final boolean showInfo;
 
     DifficultyMode(boolean showInfo) {
@@ -56,9 +52,5 @@ public enum DifficultyMode {
 
     public boolean shouldShowInfo() {
         return this.showInfo;
-    }
-
-    private static DamageSource getLostDareDamageSource(DynamicRegistryManager manager) {
-        return lostDareDamageSource != null ? lostDareDamageSource : (lostDareDamageSource = new DamageSource(manager.getOrThrow(RegistryKeys.DAMAGE_TYPE).getOrThrow(ModConsts.LOST_DARE_DAMAGE_KEY)));
     }
 }

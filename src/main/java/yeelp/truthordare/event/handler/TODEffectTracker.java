@@ -28,7 +28,7 @@ public final class TODEffectTracker implements PlayerTickCallback {
 
     @Override
     public void accept(PlayerEntity player) {
-        if(player.getEntityWorld().isClient() || player.isDead() || player.isSpectator() || (player.isCreative() && ModConfig.getInstance().game.affectCreativePlayers.option()) || PlayerUtils.getServerPlayer(player).filter((p) -> p.notInAnyWorld).isPresent()) {
+        if(player.getEntityWorld().isClient() || player.isDead() || player.isSpectator() || (player.isCreative() && ModConfig.getInstance().game.doesAffectCreativePlayers()) || PlayerUtils.getServerPlayer(player).filter((p) -> p.notInAnyWorld).isPresent()) {
             return;
         }
         TODAPI.mutator.modifyEffectState(player, (ptodes) -> {
@@ -48,7 +48,7 @@ public final class TODEffectTracker implements PlayerTickCallback {
     }
 
     public static void prompt(PlayerEntity player) {
-        Pair<ITruthOrDare, ITruthOrDare> choices = ModConfig.getInstance().game.gameMode.option().pickTruthsOrDares(player);
+        Pair<ITruthOrDare, ITruthOrDare> choices = ModConfig.getInstance().game.getTODGameMode().pickTruthsOrDares(player);
         CACHED_CHOICES.put(player.getUuid(), choices);
         PlayerUtils.getServerPlayer(player).ifPresent(new TODChoicePayload(new TruthOrDareNetworkInfo(choices.getLeft()), new TruthOrDareNetworkInfo(choices.getRight()))::send);
     }

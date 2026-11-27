@@ -17,4 +17,11 @@ public interface Callback extends Comparable<Callback> {
     static boolean isNonPlayerOrClientSided(Entity entity) {
         return entity.getEntityWorld().isClient() || !(entity instanceof PlayerEntity);
     }
+
+    interface SidedCallback extends Callback {
+        enum Side {
+            CLIENT,
+            SERVER
+        }
+    }
 }

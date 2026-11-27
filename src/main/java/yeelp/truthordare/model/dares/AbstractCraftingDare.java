@@ -26,18 +26,14 @@ public abstract class AbstractCraftingDare extends AbstractDare implements Playe
     protected abstract Item getTargetItem();
 
     @Override
-    public void accept(PlayerEntity player, Integer amount, ItemStack result) {
+    public void accept(PlayerEntity player, ItemStack result) {
         if(player.getEntityWorld().isClient()) {
             return;
         }
         for(ITruthOrDare tod : TODAPI.accessor.getPlayerTruthOrDareEffectState(player)) {
             if(tod instanceof AbstractCraftingDare dare && dare.getTargetItem() == result.getItem()) {
-                dare.actionOnCraft();
+                dare.markCompleted();
             }
         }
-    }
-
-    protected void actionOnCraft() {
-        this.markCompleted();
     }
 }

@@ -17,7 +17,6 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public abstract class AbstractItemDare<T> extends AbstractDareWithUUID {
-    private static final String UUID_LEAST = "UUIDLeast", UUID_MOST = "UUIDMost";
 
     protected AbstractItemDare(int duration) {
         super(duration);
@@ -26,12 +25,7 @@ public abstract class AbstractItemDare<T> extends AbstractDareWithUUID {
     @Override
     public void apply(PlayerEntity player) {
         ItemStack stack = new ItemStack(this.getItem());
-        DynamicRegistryManager manager = player.getRegistryManager();
-        Pair<ComponentType<T>, T> comp = this.getComponent(manager);
-        stack.set(comp.getLeft(), comp.getRight());
-        this.getCustomName().ifPresent((name) -> stack.set(DataComponentTypes.CUSTOM_NAME, name));
-        stack.set(DataComponentTypes.LORE, this.getLore());
-        stack.set(DataComponentTypes.CUSTOM_DATA, NbtComponent.of(this.writeUUIDToNBT(new NbtCompound())));
+        this.alterStack(stack, player.getRegistryManager());
         player.giveItemStack(stack);
     }
 
@@ -39,9 +33,24 @@ public abstract class AbstractItemDare<T> extends AbstractDareWithUUID {
 
     protected abstract Optional<Text> getCustomName();
 
-    protected abstract LoreComponent getLore();
+    protected abstract Optional<LoreComponent> getLore();
 
-    protected abstract Pair<ComponentType<T>, T> getComponent(DynamicRegistryManager manager);
+    protected abstract Optional<Pair<ComponentType<T>, T>> getComponent(DynamicRegistryManager manager);
+
+    protected final void alterStack(ItemStack stack, DynamicRegistryManager manager) {
+        this.getComponent(manager).ifPresent((comp) -> stack.set(comp.getLeft(), comp.getRight()));
+        this.getCustomName().ifPresent((name) -> stack.set(DataComponentTypes.CUSTOM_NAME, name));
+        this.getLore().ifPresent((l) -> stack.set(DataComponentTypes.LORE, l));
+        //preserve any original custom data on the stack while adding our UUID
+        NbtComponent data = stack.get(DataComponentTypes.CUSTOM_DATA);
+        if(data == null) {
+            data = NbtComponent.of(this.writeUUIDToNBT(new NbtCompound()));
+        }
+        else {
+            data = data.apply(this::writeUUIDToNBT);
+        }
+        stack.set(DataComponentTypes.CUSTOM_DATA, data);
+    }
 
     protected final boolean isStack(ItemStack stack) {
         NbtComponent comp = stack.get(DataComponentTypes.CUSTOM_DATA);
@@ -64,7 +73,6 @@ public abstract class AbstractItemDare<T> extends AbstractDareWithUUID {
         }
         super.end(player);
     }
-
 
     @Override
     public boolean applicable(PlayerEntity player) {

@@ -1,13 +1,12 @@
 package yeelp.truthordare.model.dares;
 
 import net.minecraft.block.BlockState;
-import net.minecraft.block.entity.BlockEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.World;
 import yeelp.truthordare.api.TODAPI;
 import yeelp.truthordare.event.BlockBreakCallback;
+import yeelp.truthordare.event.Callback;
 import yeelp.truthordare.util.Lib;
 
 import java.util.Optional;
@@ -21,7 +20,10 @@ public final class EnvironmentalistDare extends AbstractFailableDare implements 
     }
 
     @Override
-    public void onBlockBreak(World world, PlayerEntity player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack tool) {
+    public void onBlockBreak(World world, PlayerEntity player, BlockPos pos, BlockState state) {
+        if(Callback.isNonPlayerOrClientSided(player)) {
+            return;
+        }
         TODAPI.accessor.getTruthOrDare(player, EnvironmentalistDare.class).ifPresent(AbstractFailableDare::markFailed);
     }
 

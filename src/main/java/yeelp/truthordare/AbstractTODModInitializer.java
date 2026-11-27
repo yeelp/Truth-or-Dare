@@ -3,6 +3,7 @@ package yeelp.truthordare;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.api.ModInitializer;
 import yeelp.truthordare.meta.NeedsInitialization.InitializationSide;
+import yeelp.truthordare.util.AbstractClasspathScanner;
 
 public abstract class AbstractTODModInitializer implements ModInitializer, ClientModInitializer{
     private final InitializationSide side;
@@ -13,7 +14,7 @@ public abstract class AbstractTODModInitializer implements ModInitializer, Clien
     }
 
     private void init() {
-        AnnotationScanner scanner = new AnnotationScanner(this.side);
+        AbstractClasspathScanner scanner = new AnnotationScanner(this.side);
         scanner.scanProject();
         this.beforeClassInitialization();
         scanner.initialize();

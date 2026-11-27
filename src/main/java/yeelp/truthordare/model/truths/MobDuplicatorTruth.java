@@ -59,11 +59,6 @@ public final class MobDuplicatorTruth extends AbstractTruth implements LivingEnt
     }
 
     @Override
-    protected void tickAdditionalEffectLogic(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
     public String getName() {
         return "mobduplicator";
     }
@@ -86,15 +81,5 @@ public final class MobDuplicatorTruth extends AbstractTruth implements LivingEnt
     @Override
     public boolean applicable(PlayerEntity player) {
         return true;
-    }
-
-    @Override
-    public void apply(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
-    public void end(PlayerEntity player) {
-        //nothing
     }
 }

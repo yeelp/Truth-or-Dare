@@ -5,7 +5,7 @@ import net.minecraft.nbt.NbtCompound;
 import java.util.UUID;
 
 public abstract class AbstractDareWithUUID extends AbstractDare {
-    private static final String UUID_LEAST = "UUIDLeast", UUID_MOST = "UUIDMost";
+    protected static final String UUID_LEAST = "UUIDLeast", UUID_MOST = "UUIDMost";
     private UUID uuid;
 
     protected AbstractDareWithUUID(int duration) {

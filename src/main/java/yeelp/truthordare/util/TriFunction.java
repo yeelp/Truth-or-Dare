@@ -1,5 +1,7 @@
 package yeelp.truthordare.util;
 
+import org.jetbrains.annotations.NotNull;
+
 import java.util.Objects;
 import java.util.function.Function;
 
@@ -32,6 +34,7 @@ public interface TriFunction<T, U, V, R> {
      * @return A composed {@code TriFunction} that applies {@code after} after this.
      */
     @SuppressWarnings("unused")
+    @NotNull
     default <W> TriFunction<T, U, V, W> andThen(Function<R, W> after) {
         Objects.requireNonNull(after);
         return (t, u, v) -> after.apply(this.apply(t, u, v));

@@ -19,6 +19,8 @@ public abstract class AbstractDareWithCounter extends AbstractDare {
         }
     }
 
+
+
     protected final int getCountLeft() {
         return this.countLeft;
     }

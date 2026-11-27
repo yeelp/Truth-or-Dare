@@ -10,7 +10,7 @@ import yeelp.truthordare.api.TODAPI;
 import yeelp.truthordare.model.dares.PrisonWardenDare;
 
 @Mixin(SculkShriekerWarningManager.class)
-public class SculkShriekerWarningManagerMixin {
+public abstract class SculkShriekerWarningManagerMixin {
 
     @Inject(method = "setWarningLevel", at = @At("HEAD"))
     private void onIncrement(int newLevel, CallbackInfo ci) {

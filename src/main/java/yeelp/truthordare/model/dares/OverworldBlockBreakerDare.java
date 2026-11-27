@@ -2,8 +2,7 @@ package yeelp.truthordare.model.dares;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
+import yeelp.truthordare.util.DimensionVariant;
 import yeelp.truthordare.util.Lib;
 
 import java.util.Set;
@@ -17,14 +16,8 @@ public final class OverworldBlockBreakerDare extends AbstractBlockBreakerDare {
         return Lib.getRandomElementFrom(CHOICES);
     }
 
-
     @Override
-    public String getName() {
-        return "blockbreakeroverworld";
-    }
-
-    @Override
-    public boolean applicable(PlayerEntity player) {
-        return player.getEntityWorld().getRegistryKey() == World.OVERWORLD;
+    public DimensionVariant getSpecificDimension() {
+        return DimensionVariant.OVERWORLD;
     }
 }

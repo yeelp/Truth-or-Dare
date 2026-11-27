@@ -13,4 +13,19 @@ public abstract class AbstractTruth extends AbstractTruthOrDare implements ITrut
     protected final boolean shouldEndEarly(PlayerEntity player) {
         return false;
     }
+
+    @Override
+    protected void tickAdditionalEffectLogic(PlayerEntity player) {
+        //nothing
+    }
+
+    @Override
+    public void apply(PlayerEntity player) {
+        //nothing
+    }
+
+    @Override
+    public void end(PlayerEntity player) {
+        //nothing
+    }
 }

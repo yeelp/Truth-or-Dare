@@ -1,4 +1,12 @@
 {
   "death.attack.lostdare": "%s lost a dare",
-  "death.attack.lostdare.player": "%s lost a dare thanks to %s"
+  "death.attack.lostdare.player": "%s lost a dare thanks to %s",
+  "death.attack.sniped": "%s was sniped by %s",
+  "death.attack.sniped.item": "%s was sniped by %s using %s",
+  "death.attack.transmuted": "%s was transmuted into something else by %s",
+  "death.attack.transmuted.item": "%s was transmuted into something else by %s using %s",
+  "death.attack.loneliness": "%s died of loneliness",
+  "death.attack.loneliness.player": "%s was too lonely because of %s",
+  "death.attack.healing": "%s was burned by a bad reaction to healing",
+  "death.attack.healing.player": "%s was burned by healing whilst fighting %s"
 }

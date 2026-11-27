@@ -19,7 +19,7 @@ public final class PlayerTruthOrDareEffectState implements Iterable<ITruthOrDare
     private static final String GRACE_PERIOD_FULL_KEY = "gracePeriodFull";
 
     public PlayerTruthOrDareEffectState() {
-        this.gracePeriod = ModConfig.getInstance().game.initialGracePeriod.option();
+        this.gracePeriod = ModConfig.getInstance().game.getInitialGracePeriod();
         this.gracePeriodFull = this.gracePeriod;
     }
 

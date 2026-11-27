@@ -25,11 +25,6 @@ public final class HalfDamageAuraTruth extends AbstractTruthAura implements Livi
     }
 
     @Override
-    protected void tickAdditionalEffectLogic(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
     public String getName() {
         return "halfdamageaura";
     }
@@ -52,15 +47,5 @@ public final class HalfDamageAuraTruth extends AbstractTruthAura implements Livi
     @Override
     public boolean applicable(PlayerEntity player) {
         return true;
-    }
-
-    @Override
-    public void apply(PlayerEntity player) {
-        //nothing
-    }
-
-    @Override
-    public void end(PlayerEntity player) {
-        //nothing
     }
 }

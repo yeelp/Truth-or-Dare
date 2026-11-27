@@ -31,6 +31,10 @@ public abstract class PlayerUtils {
         return Objects.requireNonNull(player.getEntityWorld().getServer()).getWorld(player.getEntityWorld().getRegistryKey());
     }
 
+    public static boolean isPlayerWorldClient(PlayerEntity player) {
+        return player.getEntityWorld().isClient();
+    }
+
     public static boolean isPlayerInDimension(PlayerEntity player, RegistryKey<World> dimension) {
         return player.getEntityWorld().getRegistryKey() == dimension;
     }

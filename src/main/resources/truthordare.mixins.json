@@ -5,18 +5,41 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "BlockMixin",
+    "ChunkGeneratorMixin",
+    "EndermanEntityMixin",
+    "EntityASMMixin",
+    "EntityMixin",
+    "FluidBlockASMMixin",
+    "FoxEntityASMMixin",
+    "HungerManagerMixin",
+    "ItemMixin",
     "ItemStackMixin",
     "LivingEntityASMMixin",
     "LivingEntityMixin",
+    "MobEntityASMMixin",
     "PlayerMixin",
+    "RootFluidASMMixin",
+    "RootFluidMixin",
     "SculkShriekerWarningManagerMixin",
+    "ServerPlayerEntityMixin",
     "ServerPlayerInteractionManagerMixin",
-    "ServerWorldMixin"
+    "ServerWorldMixin",
+    "SpawnHelperMixin",
+    "SpawnRestrictionsMixin",
+    "StructureAccessorASMMixin",
+    "VehicleEntityMixin"
   ],
   "injectors": {
     "defaultRequire": 1
   },
+  "mixinextras": {
+    "minVersion": "0.5.4"
+  },
   "overwrites": {
     "requireAnnotations": true
-  }
+  },
+  "client": [
+    "CameraMixin",
+    "ClientPlayerInteractionManagerMixin"
+  ]
 }

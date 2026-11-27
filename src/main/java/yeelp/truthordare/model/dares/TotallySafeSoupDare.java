@@ -59,14 +59,14 @@ public final class TotallySafeSoupDare extends AbstractItemDare<SuspiciousStewEf
     }
 
     @Override
-    protected LoreComponent getLore() {
-        return new LoreComponent(List.of(Text.of("Drink me to complete the dare!"), Text.of("What could go wrong?")));
+    protected Optional<LoreComponent> getLore() {
+        return Optional.of(new LoreComponent(List.of(Text.of("Drink me to complete the dare!"), Text.of("What could go wrong?"))));
     }
 
     @Override
-    protected Pair<ComponentType<SuspiciousStewEffectsComponent>, SuspiciousStewEffectsComponent> getComponent(DynamicRegistryManager manager) {
+    protected Optional<Pair<ComponentType<SuspiciousStewEffectsComponent>, SuspiciousStewEffectsComponent>> getComponent(DynamicRegistryManager manager) {
         Collections.shuffle(POSSIBLE_EFFECTS);
-        return new Pair<>(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, new SuspiciousStewEffectsComponent(POSSIBLE_EFFECTS.stream().limit(Lib.getRNG().nextInt(MIN_EFFECTS, MAX_EFFECTS)).map((effect) -> new StewEffect(effect, Lib.getRNG().nextInt(MAX_EFFECT_DURATION))).toList()));
+        return Optional.of(new Pair<>(DataComponentTypes.SUSPICIOUS_STEW_EFFECTS, new SuspiciousStewEffectsComponent(POSSIBLE_EFFECTS.stream().limit(Lib.getRNG().nextInt(MIN_EFFECTS, MAX_EFFECTS)).map((effect) -> new StewEffect(effect, Lib.getRNG().nextInt(MAX_EFFECT_DURATION))).toList())));
     }
 
     @Override

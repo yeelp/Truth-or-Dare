@@ -2,10 +2,8 @@ package yeelp.truthordare.model.dares;
 
 import net.minecraft.block.BlockState;
 import net.minecraft.block.Blocks;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.world.World;
+import yeelp.truthordare.util.DimensionVariant;
 import yeelp.truthordare.util.Lib;
-import yeelp.truthordare.util.PlayerUtils;
 
 import java.util.Set;
 
@@ -19,12 +17,7 @@ public final class NetherBlockBreakerDare extends AbstractBlockBreakerDare {
     }
 
     @Override
-    public String getName() {
-        return "blockbreakernether";
-    }
-
-    @Override
-    public boolean applicable(PlayerEntity player) {
-        return PlayerUtils.isPlayerInDimension(player, World.NETHER);
+    public DimensionVariant getSpecificDimension() {
+        return DimensionVariant.NETHER;
     }
 }
